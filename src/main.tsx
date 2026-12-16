@@ -56,7 +56,7 @@ import { readingOrder } from './structureModel'
 import { Structure } from './Structure'
 import './structure.css'
 import { responsePages, replacedText, type Target } from './assistantText'
-import logo from './mark.svg'
+import logo from '../marca/icono.svg' // Arco y Flecha
 import { Canvas, Thumb } from './Canvas'
 import { Inspector } from './Inspector'
 import { About, CloseDialog, Signature, ThemeButton } from './ArcoYFlecha'
