@@ -13,3 +13,11 @@ dist/
 .env.*
 !.env.example
 *.pliego
+
+# Arco y Flecha: nunca versionar ejecutables, claves ni ajustes locales
+*.exe
+*.pem
+*.key
+*.pfx
+credentials*.json
+ajustes.json

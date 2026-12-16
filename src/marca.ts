@@ -4,5 +4,5 @@ export const APP_NAME = 'Arco y Flecha'
 export const APP_VERSION = '1.0.0'
 export const COMPANY = 'FLECHAS AUTOMATE'
 export const WINDOW_TITLE = `${APP_NAME} · ${COMPANY}`
-// CAMBIAR cuando se publique el repositorio (también en README/MARCA.md).
-export const SOURCE_URL = 'https://github.com/USUARIO/REPOSITORIO'
+// Repositorio público de esta edición (requisito de la licencia AGPL de PyMuPDF).
+export const SOURCE_URL = 'https://github.com/flechasfit/arco-y-flecha'

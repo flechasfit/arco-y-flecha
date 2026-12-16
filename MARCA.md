@@ -9,7 +9,7 @@ Los módulos, archivos y variables internos conservan los nombres de Pliego (`X-
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/marca.ts` | Nombre, versión, compañía y enlace **Código fuente** (`SOURCE_URL`: cambiarlo al publicar el repositorio). |
+| `src/marca.ts` | Nombre, versión, compañía y enlace **Código fuente** (`SOURCE_URL`). |
 | `src/tema.ts` | Tema claro/oscuro: sigue a Windows hasta que se elige a mano; la elección se guarda en `%APPDATA%\Arco y Flecha\ajustes.json`. |
 | `src/ArcoYFlecha.tsx`, `src/arcoyflecha.css` | Botón de tema, firma "by FLECHAS AUTOMATE" y ventana "Acerca de" con licencias. |
 | `src/oscuro.css` | **Generado**: modo oscuro de la interfaz. La hoja del PDF conserva sus colores reales. |
@@ -21,7 +21,7 @@ Cambios mínimos en archivos de Pliego: textos visibles en `src/main.tsx`, `inde
 ## Traer una actualización de Pliego
 
 ```bash
-git merge <rama-o-remoto-de-pliego>
+git fetch upstream && git merge upstream/main
 python marca/generar_tema_oscuro.py   # rehace el modo oscuro con los CSS nuevos
 npm run build
 python build.py                        # genera dist\ArcoYFlecha.exe

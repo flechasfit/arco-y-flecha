@@ -1,3 +1,26 @@
+# Arco y Flecha · Editor de PDF de escritorio para Windows
+
+**Arco y Flecha** es un editor de PDF que se abre como programa de escritorio en Windows: edita textos e imágenes, organiza páginas, rellena formularios, reconoce texto (OCR) y exporta a PDF, Word, Excel, PNG, JPG o texto. Todo se procesa en tu equipo. Es una edición de **FLECHAS AUTOMATE**.
+
+## Descargar
+
+1. Entra a [Releases](https://github.com/flechasfit/arco-y-flecha/releases/latest) y descarga **ArcoYFlecha.exe**.
+2. Ábrelo con doble clic. No necesita instalación. Requiere Windows 10 u 11 con Microsoft Edge WebView2 (ya viene incluido en Windows 11).
+
+Si Windows SmartScreen muestra un aviso, elige **Más información → Ejecutar de todas formas**: el ejecutable aún no está firmado digitalmente.
+
+## Créditos y licencias
+
+- Basado en **[Pliego](https://github.com/jceronch1/editor-pdf)** de **jceronch1**, con licencia MIT. El aviso de copyright original se conserva en [LICENSE](LICENSE).
+- **[PyMuPDF](https://github.com/pymupdf/PyMuPDF)** / MuPDF, de Artifex Software, con licencia **AGPL-3.0**. Por eso el código fuente completo de Arco y Flecha está publicado en este repositorio.
+- Datos de OCR **[tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)** del proyecto Tesseract OCR, con licencia **Apache 2.0** (ver [assets/ocr/LICENSE](assets/ocr/LICENSE)).
+
+Los cambios propios de esta edición (modo oscuro, marca y diálogo de cierre) están descritos en [MARCA.md](MARCA.md).
+
+---
+
+*A continuación, el README original de Pliego:*
+
 # Pliego 3.2.1 · Editor de PDF para Windows
 
 Edita texto e imágenes, organiza páginas, rellena formularios y exporta a PDF, Word, Excel, PNG, JPG o texto. Pliego abre en el navegador y procesa el PDF en tu equipo. Incluye dos documentos de ejemplo y OCR en español e inglés.
