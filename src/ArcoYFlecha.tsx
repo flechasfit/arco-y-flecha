@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { Download, ExternalLink, Monitor, Moon, Sun, X } from 'lucide-react'
 import mit from '../LICENSE?raw'
-import logo from './mark.svg'
+import appIcon from '../marca/icono.svg'
 import { APP_NAME, APP_VERSION, COMPANY, SOURCE_URL } from './marca'
 import { setTheme, useTheme } from './tema'
 import './arcoyflecha.css'
@@ -62,11 +62,9 @@ export function About({ close }: { close: () => void }) {
           </button>
         </div>
         <div className="aboutHead">
-          <img src={logo} alt="" />
-          <div>
-            <strong>{APP_NAME}</strong>
-            <span>Versión {APP_VERSION}</span>
-          </div>
+          <img src={appIcon} alt={'Ícono de ' + APP_NAME} />
+          <strong>{APP_NAME}</strong>
+          <span>Versión {APP_VERSION}</span>
         </div>
         <p className="aboutBy">
           Desarrollado por <b>{COMPANY}</b>

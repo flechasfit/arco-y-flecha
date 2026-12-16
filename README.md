@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="marca/icono-256.png" width="128" height="128" alt="Ícono de Arco y Flecha">
+</p>
+
 # Arco y Flecha · Editor de PDF de escritorio para Windows
 
 **Arco y Flecha** es un editor de PDF que se abre como programa de escritorio en Windows: edita textos e imágenes, organiza páginas, rellena formularios, reconoce texto (OCR) y exporta a PDF, Word, Excel, PNG, JPG o texto. Todo se procesa en tu equipo. Es una edición de **FLECHAS AUTOMATE**.

@@ -2,20 +2,14 @@
 from pathlib import Path
 import subprocess
 import sys
-import pymupdf as fitz
-from PIL import Image
 
 root = Path(__file__).resolve().parent
-icon = root / "build" / "pliego.ico"
-icon.parent.mkdir(exist_ok=True)
-with fitz.open("src/mark.svg") as mark:
-    page = mark[0]
-    raster = page.get_pixmap(matrix=fitz.Matrix(256 / page.rect.width, 256 / page.rect.height), alpha=True)
-    Image.frombytes("RGBA", (raster.width, raster.height), raster.samples).save(icon, format="ICO",
-        sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
+# Ícono de Arco y Flecha (16 a 256 px). La ventana y la barra de tareas lo toman del .exe.
+icon = root / "marca" / "icono.ico"
+(root / "build").mkdir(exist_ok=True)
 
 # Edición Arco y Flecha: datos que muestra Windows en Propiedades > Detalles.
-PRODUCT, COMPANY, VERSION, EXE = "Arco y Flecha", "FLECHAS AUTOMATE", (1, 0, 0, 0), "ArcoYFlecha"
+PRODUCT, COMPANY, VERSION, EXE = "Arco y Flecha", "FLECHAS AUTOMATE", (1, 0, 1, 0), "ArcoYFlecha"
 short = ".".join(map(str, VERSION[:3]))
 version_file = root / "build" / "version_info.txt"
 version_file.write_text(f"""VSVersionInfo(

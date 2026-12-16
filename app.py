@@ -707,7 +707,9 @@ def desktop():
 
     EdgeChrome.on_download_starting = on_download_starting
     try:
-        webview.start(gui="edgechromium")
+        # Frozen .exe: pywebview takes the window icon from the executable itself.
+        source_icon = ROOT / "marca" / "icono.ico"
+        webview.start(gui="edgechromium", icon=str(source_icon) if source_icon.is_file() else None)
     finally:
         server.close()
         # pythonnet and waitress worker threads must not keep the process alive.
