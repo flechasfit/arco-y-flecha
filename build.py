@@ -18,6 +18,11 @@ subprocess.run([
     sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed", "--onefile",
     "--name", "Pliego 3.2.1", "--icon", str(icon), "--specpath", "build",
     "--collect-submodules", "fontTools.ttLib.tables",
+    # Ventana nativa: pywebview carga su backend WebView2 (WinForms + pythonnet) en tiempo de ejecución.
+    "--collect-all", "webview",
+    "--hidden-import", "webview.platforms.winforms",
+    "--hidden-import", "webview.platforms.edgechromium",
+    "--hidden-import", "clr", "--collect-all", "pythonnet", "--collect-all", "clr_loader",
     "--add-data", f"{root / 'web'};web",
     "--add-data", f"{root / 'assets' / 'demo.pdf'};assets",
     "--add-data", f"{root / 'assets' / 'estructura.pdf'};assets",

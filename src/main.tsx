@@ -899,6 +899,8 @@ function App() {
       }
     }
     window.addEventListener('beforeunload', exit)
+    // The desktop window (pywebview) asks before closing instead of beforeunload.
+    if ('pywebview' in window) api('desktop/dirty', { dirty }).catch(() => {})
     return () => window.removeEventListener('beforeunload', exit)
   }, [dirty])
   useEffect(() => {

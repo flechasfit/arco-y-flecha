@@ -504,20 +504,75 @@ def generate():
     return jsonify(ai_engine.generate(args))
 
 
+DESKTOP = {"dirty": False}
+
+
+@app.post("/api/desktop/dirty")
+def desktop_dirty():
+    """The desktop window cannot run beforeunload, so the editor reports unsaved changes here."""
+    DESKTOP["dirty"] = bool(request.json.get("dirty"))
+    return "", 204
+
+
+def wait_until_ready(url, timeout=30):
+    from urllib.request import urlopen
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urlopen(url, timeout=1) as res:
+                if res.status == 200:
+                    return
+        except OSError:
+            time.sleep(.1)
+    raise RuntimeError("El servidor local de Pliego no respondió a tiempo.")
+
+
+def desktop():
+    """Native window (WebView2) over a private server on a free loopback port."""
+    import webview
+    from waitress import create_server
+    server = create_server(app, host="127.0.0.1", port=0, threads=4)
+    url = f"http://127.0.0.1:{server.effective_port}/"
+    threading.Thread(target=server.run, name="pliego-server", daemon=True).start()
+    wait_until_ready(url)
+    # WebView2 cancels <a download> unless allowed; pywebview then asks where to save
+    # with the native Windows dialog.
+    webview.settings["ALLOW_DOWNLOADS"] = True
+    window = webview.create_window("Pliego", url + "?ejemplo=estructura", width=1280, height=800,
+                                   min_size=(900, 600), resizable=True, maximized=False,
+                                   text_select=True, background_color="#FFFFFF")
+
+    def closing():
+        if DESKTOP["dirty"]:
+            return window.create_confirmation_dialog(
+                "Pliego", "Hay cambios sin exportar. ¿Cerrar Pliego de todos modos?")
+        return True
+
+    window.events.closing += closing
+    try:
+        webview.start(gui="edgechromium")
+    finally:
+        server.close()
+        # pythonnet and waitress worker threads must not keep the process alive.
+        os._exit(0)
+
+
 def main():
     from waitress import create_server
     parser = argparse.ArgumentParser(description="Pliego · Editor de PDF local")
     parser.add_argument("--port", type=int, default=5193 if getattr(sys, "frozen", False) else 5186)
-    parser.add_argument("--server", action="store_true", help="Solo servidor para desarrollo")
+    parser.add_argument("--server", action="store_true",
+                        help="Sin ventana: servidor local para usar Pliego en el navegador")
     args = parser.parse_args()
-    try:
-        server = create_server(app, host="127.0.0.1", port=args.port, threads=4)
-    except OSError:
-        if args.server:
-            raise
-        server = create_server(app, host="127.0.0.1", port=0, threads=4)
-    url = f"http://127.0.0.1:{server.effective_port}/"
     if not args.server:
+        return desktop()
+    server = create_server(app, host="127.0.0.1", port=args.port, threads=4)
+    url = f"http://127.0.0.1:{server.effective_port}/"
+    if sys.stdout:
+        print(url, flush=True)
+    else:
+        # Windowed .exe started with --server: there is no console to show the URL
+        # or to stop it, so open the browser and exit once the tabs are gone.
         def monitor():
             while True:
                 time.sleep(15)
@@ -527,8 +582,6 @@ def main():
                         os._exit(0)
         threading.Thread(target=monitor, daemon=True).start()
         webbrowser.open(url + "?ejemplo=estructura")
-    elif sys.stdout:
-        print(url, flush=True)
     server.run()
 
 
