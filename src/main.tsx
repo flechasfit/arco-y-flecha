@@ -904,6 +904,20 @@ function App() {
     return () => window.removeEventListener('beforeunload', exit)
   }, [dirty])
   useEffect(() => {
+    // Desktop window: Ctrl + / Ctrl − / Ctrl 0 zoom the whole window whenever the editor
+    // did not use the key to zoom the page, as the browser does.
+    const zoom = (e: KeyboardEvent) => {
+      const desktop = (window as { pywebview?: { api?: { ui_zoom?: (step: number) => unknown } } }).pywebview
+      if (!desktop?.api?.ui_zoom || !(e.ctrlKey || e.metaKey) || !['+', '=', '-', '0'].includes(e.key)) return
+      const step = e.key === '-' ? -1 : e.key === '0' ? 0 : 1
+      setTimeout(() => {
+        if (!e.defaultPrevented) desktop.api!.ui_zoom!(step)
+      })
+    }
+    window.addEventListener('keydown', zoom)
+    return () => window.removeEventListener('keydown', zoom)
+  }, [])
+  useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (tools || structure) return
       if (modal) {

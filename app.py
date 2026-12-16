@@ -540,7 +540,30 @@ def desktop():
     webview.settings["ALLOW_DOWNLOADS"] = True
     window = webview.create_window("Pliego", url + "?ejemplo=estructura", width=1280, height=800,
                                    min_size=(900, 600), resizable=True, maximized=False,
-                                   text_select=True, background_color="#FFFFFF")
+                                   text_select=True, zoomable=True, background_color="#FFFFFF")
+
+    levels = (.25, .33, .5, .67, .75, .8, .9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5)
+
+    def ui_zoom(step):
+        """Ctrl + / Ctrl − / Ctrl 0 for the whole window, with the same steps as Edge and Chrome.
+        WebView2 browser shortcuts stay off so F5 or Ctrl+R cannot reload and lose the work."""
+        from System import Action
+        from webview.platforms.winforms import BrowserView
+        form = BrowserView.instances[window.uid]
+        view = form.browser.webview
+
+        def apply():
+            now = view.ZoomFactor
+            if step == 0:
+                view.ZoomFactor = 1.0
+            elif step > 0:
+                view.ZoomFactor = next((z for z in levels if z > now + .001), levels[-1])
+            else:
+                view.ZoomFactor = next((z for z in reversed(levels) if z < now - .001), levels[0])
+        form.Invoke(Action(apply))
+        return view.ZoomFactor
+
+    window.expose(ui_zoom)
 
     def closing():
         if DESKTOP["dirty"]:
