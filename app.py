@@ -536,6 +536,20 @@ def windows_dark():
         return False
 
 
+@app.post("/api/desktop/close")
+def desktop_close():
+    """Answer of the in-app close dialog: export then close, close without saving, or keep open."""
+    action = (request.json or {}).get("action")
+    if action not in ("export", "discard", "cancel") or not DESKTOP.get("close"):
+        abort(400, "Acción no válida.")
+    if action == "discard":
+        DESKTOP["close"]()
+    else:
+        # "export": the next download closes the window once it is saved on disk.
+        DESKTOP["export_then_close"] = action == "export"
+    return "", 204
+
+
 @app.post("/api/desktop/theme")
 def desktop_theme():
     """Remember the light/dark choice on this PC; WebView2 runs in private mode."""
@@ -635,13 +649,63 @@ def desktop():
 
     window.expose(ui_zoom)
 
+    def close_now():
+        DESKTOP["force_close"] = True
+        threading.Thread(target=window.destroy, daemon=True).start()
+
+    DESKTOP["close"] = close_now
+
+    def run_js(code):
+        # evaluate_js waits for the page: never call it from the UI thread.
+        def run():
+            try:
+                return window.evaluate_js(code)
+            except Exception:
+                return None
+        threading.Thread(target=run, daemon=True).start()
+
+    def ask_to_close():
+        """In-app dialog (follows the light/dark theme); native one only if the page cannot show it."""
+        try:
+            shown = window.evaluate_js("window.arcoPedirCierre ? window.arcoPedirCierre() : false")
+        except Exception:
+            shown = False
+        if shown is not True and window.create_confirmation_dialog(
+                APP_NAME, f"Hay cambios sin exportar. ¿Cerrar {APP_NAME} de todos modos?"):
+            close_now()
+
     def closing():
-        if DESKTOP["dirty"]:
-            return window.create_confirmation_dialog(
-                APP_NAME, f"Hay cambios sin exportar. ¿Cerrar {APP_NAME} de todos modos?")
-        return True
+        if DESKTOP.get("force_close") or not DESKTOP["dirty"]:
+            return True
+        threading.Thread(target=ask_to_close, daemon=True).start()
+        return False
 
     window.events.closing += closing
+
+    # "Exportar y cerrar": close only after the PDF is saved; keep the window if the user
+    # cancels the save dialog or the download fails.
+    from webview.platforms.edgechromium import EdgeChrome
+    download_starting = EdgeChrome.on_download_starting
+
+    def on_download_starting(self, sender, args):
+        download_starting(self, sender, args)
+        if not DESKTOP.pop("export_then_close", False):
+            return
+        if args.Cancel:
+            run_js("window.arcoExportacionCancelada && window.arcoExportacionCancelada()")
+            return
+        operation = args.DownloadOperation
+
+        def state_changed(_sender, _event):
+            state = str(operation.State)
+            if state == "Completed":
+                close_now()
+            elif state == "Interrupted":
+                run_js("window.arcoExportacionCancelada && window.arcoExportacionCancelada()")
+
+        operation.StateChanged += state_changed
+
+    EdgeChrome.on_download_starting = on_download_starting
     try:
         webview.start(gui="edgechromium")
     finally:

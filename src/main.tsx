@@ -59,7 +59,7 @@ import { responsePages, replacedText, type Target } from './assistantText'
 import logo from './mark.svg'
 import { Canvas, Thumb } from './Canvas'
 import { Inspector } from './Inspector'
-import { About, Signature, ThemeButton } from './ArcoYFlecha'
+import { About, CloseDialog, Signature, ThemeButton } from './ArcoYFlecha'
 import { APP_NAME } from './marca'
 import {
   api,
@@ -124,6 +124,7 @@ function App() {
   const toImage = format === 'png' || format === 'jpg'
   const [doc, setDoc] = useState<Doc>()
   const [about, setAbout] = useState(false)
+  const [closeAsk, setCloseAsk] = useState(false)
   const [studio, setStudio] = useState(false),
     [tools, setTools] = useState<Action>(),
     [showTools, setShowTools] = useState(true)
@@ -637,8 +638,10 @@ function App() {
       save(blob, name)
       setDirty(false)
       notify('Descarga preparada · ' + name)
+      return true
     } catch (e) {
       fail(e)
+      return false
     } finally {
       setBusy('')
     }
@@ -907,6 +910,19 @@ function App() {
     if ('pywebview' in window) api('desktop/dirty', { dirty }).catch(() => {})
     return () => window.removeEventListener('beforeunload', exit)
   }, [dirty])
+  useEffect(() => {
+    // Arco y Flecha: the desktop window shows its own close dialog (see app.py).
+    const hooks = window as unknown as Record<string, unknown>
+    hooks.arcoPedirCierre = () => {
+      setMenu('')
+      setCloseAsk(true)
+      return true
+    }
+    hooks.arcoExportacionCancelada = () => {
+      setDirty(true)
+      notify('No se exportó el PDF: la ventana sigue abierta')
+    }
+  }, [])
   useEffect(() => {
     // Desktop window: Ctrl + / Ctrl − / Ctrl 0 zoom the whole window whenever the editor
     // did not use the key to zoom the page, as the browser does.
@@ -1717,6 +1733,22 @@ function App() {
         </div>
       )}
       {about && <About close={() => setAbout(false)} />}
+      {closeAsk && doc && (
+        <CloseDialog
+          name={doc.name}
+          cancel={() => setCloseAsk(false)}
+          discard={() => {
+            setCloseAsk(false)
+            api('desktop/close', { action: 'discard' }).catch(() => {})
+          }}
+          exportAndClose={async () => {
+            setCloseAsk(false)
+            setModal(undefined)
+            await api('desktop/close', { action: 'export' }).catch(() => {})
+            if (!(await download(false, true))) api('desktop/close', { action: 'cancel' }).catch(() => {})
+          }}
+        />
+      )}
       {toast && (
         <div role="status" className="toast">
           <Check />

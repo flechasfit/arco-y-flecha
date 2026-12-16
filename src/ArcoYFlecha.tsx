@@ -1,6 +1,6 @@
 // Piezas propias de la edición Arco y Flecha: botón de tema, firma y ventana "Acerca de".
 import { useEffect } from 'react'
-import { ExternalLink, Monitor, Moon, Sun, X } from 'lucide-react'
+import { Download, ExternalLink, Monitor, Moon, Sun, X } from 'lucide-react'
 import mit from '../LICENSE?raw'
 import logo from './mark.svg'
 import { APP_NAME, APP_VERSION, COMPANY, SOURCE_URL } from './marca'
@@ -102,6 +102,63 @@ export function About({ close }: { close: () => void }) {
           </a>
           <button className="primary" onClick={close}>
             Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Aviso al cerrar la ventana de escritorio con cambios sin exportar.
+export function CloseDialog({
+  name,
+  exportAndClose,
+  discard,
+  cancel,
+}: {
+  name: string
+  exportAndClose: () => void
+  discard: () => void
+  cancel: () => void
+}) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        cancel()
+      }
+    }
+    window.addEventListener('keydown', key, true)
+    return () => window.removeEventListener('keydown', key, true)
+  }, [cancel])
+  return (
+    <div
+      className="shade closeAsk"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) cancel()
+      }}
+    >
+      <div className="dialog" role="alertdialog" aria-modal="true" aria-label="Cambios sin exportar">
+        <div className="dialogTitle">
+          Cambios sin exportar
+          <button title="Cancelar" onClick={cancel}>
+            <X />
+          </button>
+        </div>
+        <p>
+          <b>{name}</b> tiene cambios que aún no se han exportado. Si cierras {APP_NAME} sin exportar, se
+          perderán.
+        </p>
+        <div className="buttons">
+          <button className="outline" onClick={cancel}>
+            Cancelar
+          </button>
+          <button className="outline danger" onClick={discard}>
+            Cerrar sin guardar
+          </button>
+          <button className="primary" autoFocus onClick={exportAndClose}>
+            <Download />
+            Exportar y cerrar
           </button>
         </div>
       </div>

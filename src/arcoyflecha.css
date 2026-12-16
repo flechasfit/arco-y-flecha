@@ -136,3 +136,6 @@
   width: 15px;
   height: 15px;
 }
+.closeAsk {
+  z-index: 80;
+}
