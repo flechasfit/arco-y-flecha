@@ -1,0 +1,138 @@
+/* Estilos propios de Arco y Flecha, con sus valores para ambos temas. */
+:root {
+  --af-text: #1c2639;
+  --af-soft: #5a6578;
+  --af-panel: #f3f6f9;
+  --af-line: #e3e6ec;
+  --af-link: #235fee;
+}
+:root[data-theme='dark'] {
+  --af-text: #dbe3f2;
+  --af-soft: #a5b0c3;
+  --af-panel: #1d2028;
+  --af-line: #2b2f38;
+  --af-link: #8fb1ff;
+}
+.themeToggle {
+  width: 38px;
+  padding: 0;
+}
+.themeToggle svg {
+  width: 18px;
+  height: 18px;
+}
+:root footer .firma {
+  height: 22px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--af-soft);
+  opacity: 0.85;
+}
+:root footer .firma:hover:not(:disabled) {
+  opacity: 1;
+  background: none;
+  color: var(--af-text);
+}
+.dialog.about {
+  width: min(480px, 94vw);
+  max-height: 92vh;
+  overflow: auto;
+  color: var(--af-text);
+}
+.aboutHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.aboutHead img {
+  width: 44px;
+}
+.aboutHead strong {
+  display: block;
+  font-size: 21px;
+  font-weight: 720;
+  letter-spacing: -0.5px;
+}
+.aboutHead span {
+  color: var(--af-soft);
+}
+:root .dialog.about[role] p {
+  color: var(--af-text);
+  margin: 10px 0 0;
+}
+:root .dialog.about[role] .aboutCredit,
+:root .dialog.about[role] .aboutOthers {
+  color: var(--af-soft);
+  font-size: 12px;
+}
+.dialog.about h3 {
+  font-size: 12px;
+  font-weight: 640;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--af-soft);
+  margin: 18px 0 6px;
+}
+.aboutLicenses {
+  list-style: none;
+  margin: 0;
+  padding: 4px 12px;
+  background: var(--af-panel);
+  border-radius: 8px;
+}
+.aboutLicenses li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+.aboutLicenses li + li {
+  border-top: 1px solid var(--af-line);
+}
+.aboutLicenses small {
+  display: block;
+  color: var(--af-soft);
+  font-size: 11px;
+}
+.aboutLicenses b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.aboutMit {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.aboutMit summary {
+  cursor: pointer;
+  color: var(--af-link);
+}
+.aboutMit pre {
+  white-space: pre-wrap;
+  font: 11px/1.5 Consolas, monospace;
+  background: var(--af-panel);
+  color: var(--af-text);
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: 180px;
+  overflow: auto;
+  user-select: text;
+}
+.aboutSource {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  color: var(--af-link);
+  font-weight: 550;
+  text-decoration: none;
+}
+.aboutSource:hover {
+  text-decoration: underline;
+}
+.aboutSource svg {
+  width: 15px;
+  height: 15px;
+}

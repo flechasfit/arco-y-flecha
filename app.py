@@ -506,6 +506,53 @@ def generate():
 
 DESKTOP = {"dirty": False}
 
+# Marca de la edición Arco y Flecha. El código interno conserva los nombres de Pliego.
+APP_NAME = "Arco y Flecha"
+WINDOW_TITLE = "Arco y Flecha · FLECHAS AUTOMATE"
+SETTINGS = Path(os.environ.get("APPDATA") or Path.home()) / "Arco y Flecha" / "ajustes.json"
+THEMES = ("light", "dark", "sistema")
+
+
+def load_settings():
+    try:
+        data = json.loads(SETTINGS.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def saved_theme():
+    theme = load_settings().get("tema")
+    return theme if theme in THEMES else "sistema"
+
+
+def windows_dark():
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
+            return winreg.QueryValueEx(key, "AppsUseLightTheme")[0] == 0
+    except OSError:
+        return False
+
+
+@app.post("/api/desktop/theme")
+def desktop_theme():
+    """Remember the light/dark choice on this PC; WebView2 runs in private mode."""
+    theme = (request.json or {}).get("theme")
+    if theme not in THEMES:
+        abort(400, "Tema no válido.")
+    settings = load_settings()
+    settings["tema"] = theme
+    try:
+        SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+        SETTINGS.write_text(json.dumps(settings, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError:
+        pass
+    if DESKTOP.get("title_bar"):
+        DESKTOP["title_bar"](theme)
+    return "", 204
+
 
 @app.post("/api/desktop/dirty")
 def desktop_dirty():
@@ -524,7 +571,7 @@ def wait_until_ready(url, timeout=30):
                     return
         except OSError:
             time.sleep(.1)
-    raise RuntimeError("El servidor local de Pliego no respondió a tiempo.")
+    raise RuntimeError(f"El servidor local de {APP_NAME} no respondió a tiempo.")
 
 
 def desktop():
@@ -538,9 +585,32 @@ def desktop():
     # WebView2 cancels <a download> unless allowed; pywebview then asks where to save
     # with the native Windows dialog.
     webview.settings["ALLOW_DOWNLOADS"] = True
-    window = webview.create_window("Pliego", url + "?ejemplo=estructura", width=1280, height=800,
+    theme = saved_theme()
+    dark = theme == "dark" or (theme == "sistema" and windows_dark())
+    window = webview.create_window(WINDOW_TITLE, url + "?ejemplo=estructura&tema=" + theme,
+                                   width=1280, height=800,
                                    min_size=(900, 600), resizable=True, maximized=False,
-                                   text_select=True, zoomable=True, background_color="#FFFFFF")
+                                   text_select=True, zoomable=True,
+                                   background_color="#15171C" if dark else "#FFFFFF")
+
+    # The title bar follows the editor's theme, not only Windows', when chosen by hand.
+    from webview.platforms.winforms import BrowserView
+    form_class = BrowserView.BrowserForm
+    system_dark = form_class.is_dark_theme
+
+    def is_dark_theme(form):
+        chosen = saved_theme()
+        return system_dark(form) if chosen == "sistema" else chosen == "dark"
+
+    form_class.is_dark_theme = is_dark_theme
+
+    def title_bar(_theme):
+        from System import Action
+        form = BrowserView.instances.get(window.uid)
+        if form is not None:
+            form.Invoke(Action(form.update_title_bar_theme))
+
+    DESKTOP["title_bar"] = title_bar
 
     levels = (.25, .33, .5, .67, .75, .8, .9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5)
 
@@ -568,7 +638,7 @@ def desktop():
     def closing():
         if DESKTOP["dirty"]:
             return window.create_confirmation_dialog(
-                "Pliego", "Hay cambios sin exportar. ¿Cerrar Pliego de todos modos?")
+                APP_NAME, f"Hay cambios sin exportar. ¿Cerrar {APP_NAME} de todos modos?")
         return True
 
     window.events.closing += closing
@@ -582,10 +652,10 @@ def desktop():
 
 def main():
     from waitress import create_server
-    parser = argparse.ArgumentParser(description="Pliego · Editor de PDF local")
+    parser = argparse.ArgumentParser(description=f"{APP_NAME} · Editor de PDF local")
     parser.add_argument("--port", type=int, default=5193 if getattr(sys, "frozen", False) else 5186)
     parser.add_argument("--server", action="store_true",
-                        help="Sin ventana: servidor local para usar Pliego en el navegador")
+                        help=f"Sin ventana: servidor local para usar {APP_NAME} en el navegador")
     args = parser.parse_args()
     if not args.server:
         return desktop()
@@ -604,7 +674,7 @@ def main():
                     if time.monotonic() - last_seen > (43200 if documents else 90):
                         os._exit(0)
         threading.Thread(target=monitor, daemon=True).start()
-        webbrowser.open(url + "?ejemplo=estructura")
+        webbrowser.open(url + "?ejemplo=estructura&tema=" + saved_theme())
     server.run()
 
 

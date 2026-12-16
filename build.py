@@ -14,9 +14,31 @@ with fitz.open("src/mark.svg") as mark:
     Image.frombytes("RGBA", (raster.width, raster.height), raster.samples).save(icon, format="ICO",
         sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
 
+# Edición Arco y Flecha: datos que muestra Windows en Propiedades > Detalles.
+PRODUCT, COMPANY, VERSION, EXE = "Arco y Flecha", "FLECHAS AUTOMATE", (1, 0, 0, 0), "ArcoYFlecha"
+short = ".".join(map(str, VERSION[:3]))
+version_file = root / "build" / "version_info.txt"
+version_file.write_text(f"""VSVersionInfo(
+  ffi=FixedFileInfo(filevers={VERSION}, prodvers={VERSION}, mask=0x3f, flags=0x0, OS=0x40004,
+                    fileType=0x1, subtype=0x0, date=(0, 0)),
+  kids=[
+    StringFileInfo([StringTable('0C0A04B0', [
+      StringStruct('CompanyName', '{COMPANY}'),
+      StringStruct('FileDescription', '{PRODUCT}'),
+      StringStruct('FileVersion', '{short}'),
+      StringStruct('InternalName', '{EXE}'),
+      StringStruct('LegalCopyright', '© 2026 {COMPANY}. Basado en Pliego © 2026 jceronch1 (MIT).'),
+      StringStruct('OriginalFilename', '{EXE}.exe'),
+      StringStruct('ProductName', '{PRODUCT}'),
+      StringStruct('ProductVersion', '{short}')])]),
+    VarFileInfo([VarStruct('Translation', [0x0C0A, 1200])])
+  ]
+)
+""", encoding="utf-8")
+
 subprocess.run([
     sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed", "--onefile",
-    "--name", "Pliego 3.2.1", "--icon", str(icon), "--specpath", "build",
+    "--name", EXE, "--icon", str(icon), "--version-file", str(version_file), "--specpath", "build",
     "--collect-submodules", "fontTools.ttLib.tables",
     # Ventana nativa: pywebview carga su backend WebView2 (WinForms + pythonnet) en tiempo de ejecución.
     "--collect-all", "webview",

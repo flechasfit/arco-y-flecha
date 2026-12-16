@@ -37,6 +37,7 @@ import {
   ArrowLeft,
   Replace,
   HelpCircle,
+  Info,
   FileDown,
   PenLine,
   Sparkles,
@@ -58,6 +59,8 @@ import { responsePages, replacedText, type Target } from './assistantText'
 import logo from './mark.svg'
 import { Canvas, Thumb } from './Canvas'
 import { Inspector } from './Inspector'
+import { About, Signature, ThemeButton } from './ArcoYFlecha'
+import { APP_NAME } from './marca'
 import {
   api,
   ApiError,
@@ -102,14 +105,14 @@ const labels = {
   password: 'PDF protegido',
   rename: 'Nombre del documento',
   ocr: 'Reconocer texto',
-  help: 'Cómo editar en Pliego',
+  help: 'Cómo editar en ' + APP_NAME,
   discard: 'Cambiar de documento',
   warning: 'Revisar antes de exportar',
   error: 'No se pudo completar la operación',
 }
 const message = (err: unknown) =>
   err instanceof TypeError && err.message === 'Failed to fetch'
-    ? 'No se pudo conectar con Pliego. Abre de nuevo el programa.'
+    ? 'No se pudo conectar con ' + APP_NAME + '. Abre de nuevo el programa.'
     : (err as Error).message
 const basename = (name: string) => name.replace(/\.pdf$/i, '')
 function App() {
@@ -120,6 +123,7 @@ function App() {
   const [dpi, setDpi] = useState(150)
   const toImage = format === 'png' || format === 'jpg'
   const [doc, setDoc] = useState<Doc>()
+  const [about, setAbout] = useState(false)
   const [studio, setStudio] = useState(false),
     [tools, setTools] = useState<Action>(),
     [showTools, setShowTools] = useState(true)
@@ -525,7 +529,7 @@ function App() {
       setEditing(false)
       undo.current = []
       redo.current = []
-      document.title = next.name + ' · Pliego'
+      document.title = next.name + ' · ' + APP_NAME
       if (!mobile) setRight(true)
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
@@ -1097,7 +1101,7 @@ function App() {
           <header>
             <div className="brand">
               <img src={logo} alt="" />
-              <span>Pliego 3.2.1</span>
+              <span>{APP_NAME}</span>
             </div>
             <i className="separator" />
             <div className="popover filename">
@@ -1145,10 +1149,20 @@ function App() {
                     <HelpCircle />
                     Ayuda y atajos
                   </button>
+                  <button
+                    onClick={() => {
+                      setAbout(true)
+                      setMenu('')
+                    }}
+                  >
+                    <Info />
+                    Acerca de {APP_NAME}
+                  </button>
                 </div>
               )}
             </div>
             <div className="grow" />
+            <ThemeButton />
             <button
               className="aiLaunch"
               aria-pressed={studio}
@@ -1635,6 +1649,8 @@ function App() {
                         : 'Haz clic en el texto que quieres editar'}
             </span>
             <div className="local">
+              <Signature onClick={() => setAbout(true)} />
+              <i className="separator" />
               <ShieldCheck />
               Editor local
               <i className="separator" />
@@ -1700,6 +1716,7 @@ function App() {
           </div>
         </div>
       )}
+      {about && <About close={() => setAbout(false)} />}
       {toast && (
         <div role="status" className="toast">
           <Check />
@@ -1758,7 +1775,7 @@ function App() {
                   if (modal === 'rename' && doc) {
                     const name = basename(input.trim().replace(/[\\/:*?"<>|]/g, '-')) + '.pdf'
                     setDoc({ ...doc, name })
-                    document.title = name + ' · Pliego'
+                    document.title = name + ' · ' + APP_NAME
                     setModal(undefined)
                   } else load(source.current, input)
                 }}
